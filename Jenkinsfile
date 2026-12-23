@@ -12,6 +12,12 @@ pipeline {
                 sh 'docker run --rm -v "$WORKSPACE:/src" semgrep/semgrep:1.139.0 semgrep scan --config p/python --config p/flask --config p/dockerfile --error --metrics=off --json-output=/src/semgrep-report.json /src/app'
             }
         }
+        stage('Dépendances - Trivy') {
+            steps {
+                sh 'docker run --rm -v "$WORKSPACE:/src" -v trivy-cache:/root/.cache/trivy aquasec/trivy:0.76.2 fs --scanners vuln --format json --output /src/trivy-fs-report.json /src/app'
+                sh 'docker run --rm -v "$WORKSPACE:/src" -v trivy-cache:/root/.cache/trivy aquasec/trivy:0.76.2 fs --scanners vuln --severity HIGH,CRITICAL --exit-code 1 /src/app'
+            }
+        }
         stage('Build') {
             steps {
                 sh 'docker build -t devsecops-app:${BUILD_NUMBER} ./app'
