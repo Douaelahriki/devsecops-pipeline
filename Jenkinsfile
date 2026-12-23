@@ -29,6 +29,13 @@ pipeline {
                 sh 'docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy-cache:/root/.cache/trivy aquasec/trivy:0.76.2 image --timeout 60m --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 devsecops-app:${BUILD_NUMBER}'
             }
         }
+        stage('Livraison') {
+            steps {
+                sh 'docker rm -f devsecops-prod || true'
+                sh 'docker run -d --name devsecops-prod -p 5000:5000 devsecops-app:${BUILD_NUMBER}'
+                sh 'curl -f --retry 10 --retry-delay 2 --retry-all-errors http://localhost:5000'
+            }
+        }
     }
 
     post {
