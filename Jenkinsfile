@@ -14,8 +14,8 @@ pipeline {
         }
         stage('Dépendances - Trivy') {
             steps {
-                sh 'docker run --rm -v "$WORKSPACE:/src" -v trivy-cache:/root/.cache/trivy aquasec/trivy:0.76.2 fs --scanners vuln --format json --output /src/trivy-fs-report.json /src/app'
-                sh 'docker run --rm -v "$WORKSPACE:/src" -v trivy-cache:/root/.cache/trivy aquasec/trivy:0.76.2 fs --scanners vuln --severity HIGH,CRITICAL --exit-code 1 /src/app'
+                sh 'docker run --rm -v "$WORKSPACE:/src" -v trivy-cache:/root/.cache/trivy aquasec/trivy:0.76.2 fs --timeout 60m --scanners vuln --format json --output /src/trivy-fs-report.json /src/app'
+                sh 'docker run --rm -v "$WORKSPACE:/src" -v trivy-cache:/root/.cache/trivy aquasec/trivy:0.76.2 fs --timeout 60m --scanners vuln --severity HIGH,CRITICAL --exit-code 1 /src/app'
             }
         }
         stage('Build') {
