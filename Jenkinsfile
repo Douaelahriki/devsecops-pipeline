@@ -23,6 +23,12 @@ pipeline {
                 sh 'docker build -t devsecops-app:${BUILD_NUMBER} ./app'
             }
         }
+        stage('Image - Trivy') {
+            steps {
+                sh 'docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$WORKSPACE:/src" -v trivy-cache:/root/.cache/trivy aquasec/trivy:0.76.2 image --timeout 60m --scanners vuln --format json --output /src/trivy-image-report.json devsecops-app:${BUILD_NUMBER}'
+                sh 'docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy-cache:/root/.cache/trivy aquasec/trivy:0.76.2 image --timeout 60m --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 devsecops-app:${BUILD_NUMBER}'
+            }
+        }
     }
 
     post {
